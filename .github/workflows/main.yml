@@ -49,6 +49,12 @@ jobs:
               </application>
           </manifest>
           EOF
+      - name: Fix AndroidManifest
+        run: |
+          sed -i 's/xmlns=/xmlns:android=/g; s/ name=/ android:name=/g; s/ exported=/ android:exported=/g; s/ enabled=/ android:enabled=/g; s/ label=/ android:label=/g; s/ theme=/ android:theme=/g; s/ foregroundServiceType=/ android:foregroundServiceType=/g; s/ usesCleartextTraffic=/ android:usesCleartextTraffic=/g; s/ allowBackup=/ android:allowBackup=/g' app/src/main/AndroidManifest.xml
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
 
       - name: Build Debug APK
         run: gradle assembleDebug
