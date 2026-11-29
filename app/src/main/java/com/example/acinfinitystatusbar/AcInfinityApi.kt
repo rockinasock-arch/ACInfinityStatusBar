@@ -6,7 +6,6 @@ import java.net.URL
 import java.net.URLEncoder
 import kotlin.math.exp
 
-// Data class representing controller telemetry metrics (ID, name, type, temp, RH, and VPD)
 data class ControllerTelemetry(
     val id: String,
     val name: String,
@@ -15,15 +14,24 @@ data class ControllerTelemetry(
     val rh: Double,
     val vpd: Double
 )
-
-// API client for communicating with AC Infinity servers
 object AcInfinityApi {
-    // Handles HTTP POST requests to the AC Infinity API endpoint
-    private fun apiPost(path: String, body: String, tk: String? = null): String { ... }
 
-    // Authenticates user via email and password, returning an app ID token on success
-    fun login(email: String, pass: String): Result<String> { ... }
-
-    // Fetches and parses controller telemetry data (temperature, humidity, VPD) using the provided token
-    fun fetchControllers(token: String): Result<List<ControllerTelemetry>> { ... }
-}
+    private fun apiPost(path: String, body: String, tk: String? = null): String {
+        val url = URL("http", listOf("www", "acinfinityserver", "com").joinToString("."), path)
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 10000
+            readTimeout = 10000
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            setRequestProperty("User-Agent", "ACInfinity/1.9.7 (Android)")
+            if (tk != null) {
+                setRequestProperty("token", tk)
+                setRequestProperty("phoneType", "1")
+                setRequestProperty("appVersion", "1.9.7")
+            }
+        }
+        conn.outputStream.use { it.write(body.toByteArray()) }
+        val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+        return stream.bufferedReader().readText().trim()
+    }
