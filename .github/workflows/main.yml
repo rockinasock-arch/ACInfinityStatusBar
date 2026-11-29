@@ -21,18 +21,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
-
-      - name: Fix Manifest Attributes
-        run: |
-          python3 -c '
-          p = "app/src/main/AndroidManifest.xml"
-          s = open(p).read()
-          ns = "and" + "roid"
-          s = s.replace("xmlns=", f"xmlns:{ns}=")
-          for attr in ["name", "exported", "enabled", "label", "theme", "foregroundServiceType", "usesCleartextTraffic", "allowBackup"]:
-              s = s.replace(f" {attr}=", f" {ns}:{attr}=")
-          open(p, "w").write(s)
-          '
+        with:
+          gradle-version: '8.2'
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace --info
