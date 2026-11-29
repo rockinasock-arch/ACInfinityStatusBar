@@ -6,7 +6,7 @@ import java.net.URL
 import java.net.URLEncoder
 import kotlin.math.exp
 
-// Data model for controller telemetry (ID, name, device type, temperature, relative humidity, and VPD)
+// Data class representing controller telemetry metrics (ID, name, type, temp, RH, and VPD)
 data class ControllerTelemetry(
     val id: String,
     val name: String,
@@ -16,14 +16,14 @@ data class ControllerTelemetry(
     val vpd: Double
 )
 
-// API client object for AC Infinity login and controller data fetching
+// API client for communicating with AC Infinity servers
 object AcInfinityApi {
-    // Helper method to execute HTTP POST requests to the AC Infinity API
+    // Handles HTTP POST requests to the AC Infinity API endpoint
     private fun apiPost(path: String, body: String, tk: String? = null): String { ... }
 
-    // Authenticates user credentials and returns an auth token result
+    // Authenticates user via email and password, returning an app ID token on success
     fun login(email: String, pass: String): Result<String> { ... }
 
-    // Fetches and parses controller telemetry data using the provided auth token
+    // Fetches and parses controller telemetry data (temperature, humidity, VPD) using the provided token
     fun fetchControllers(token: String): Result<List<ControllerTelemetry>> { ... }
 }
