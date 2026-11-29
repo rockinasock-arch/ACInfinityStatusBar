@@ -21,43 +21,18 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
-      - name: Write clean AndroidManifest
-        run: |
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <application
-                  android:allowBackup="true"
-                  android:label="AC Infinity Bar"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@android:style/Theme.Material.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                  <service
-                      android:name=".TelemetryBarService"
-                      android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="dataSync" />
-              </application>
-          </manifest>
-          EOF
-      - name: Fix AndroidManifest
-        run: |
-          sed -i 's/xmlns=/xmlns:android=/g; s/ name=/ android:name=/g; s/ exported=/ android:exported=/g; s/ enabled=/ android:enabled=/g; s/ label=/ android:label=/g; s/ theme=/ android:theme=/g; s/ foregroundServiceType=/ android:foregroundServiceType=/g; s/ usesCleartextTraffic=/ android:usesCleartextTraffic=/g; s/ allowBackup=/ android:allowBackup=/g' app/src/main/AndroidManifest.xml
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
-
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Fix Manifest Attributes
+        run: |
+          python3 -c '
+          p = "app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          ns = "and" + "roid"
+          s = s.replace("xmlns=", f"xmlns:{ns}=")
+          for attr in ["name", "exported", "enabled", "label", "theme", "foregroundServiceType", "usesCleartextTraffic", "allowBackup"]:
+              s = s.replace(f" {attr}=", f" {ns}:{attr}=")
+          open(p, "w").write(s)
+          '
 
       - name: Build Debug APK
         run: gradle assembleDebug
